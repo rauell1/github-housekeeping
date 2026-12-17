@@ -566,6 +566,10 @@
             placeholder="Paste token here (e.g. ghp_... or github_pat_...)"
             autocomplete="off"
           />
+          <label class="toggle-inline" style="margin-top: 8px;">
+            <input type="checkbox" id="remember-pat-checkbox" checked />
+            <span>Remember token in this browser across restarts (uncheck on shared/public computers)</span>
+          </label>
         </div>
 
         <div id="modal-gh-cli-section" class="auth-instructions">
@@ -578,6 +582,9 @@
         </div>
       </div>
       <div class="modal-footer">
+        <button type="button" id="copy-saved-pat-btn" class="btn btn-secondary hidden" title="Copy your saved token to reuse on another browser or save in a password manager">
+          📋 Copy Saved Token
+        </button>
         <button type="button" id="clear-pat-btn" class="btn btn-secondary">Clear Token</button>
         <button type="button" id="save-pat-btn" class="btn btn-primary">Save &amp; Verify Token</button>
       </div>

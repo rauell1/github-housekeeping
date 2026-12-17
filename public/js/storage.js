@@ -8,6 +8,7 @@ export const KEYS = {
   snapshotPrefix: 'gh_housekeeping_snapshot_v1_',
   undoPrefix: 'gh_housekeeping_last_unfollow_v1_',
   pat: 'gh_housekeeping_pat_v1',
+  savedPat: 'gh_housekeeping_saved_pat_v1',
   uiState: 'gh_housekeeping_ui_state_v1',
   scanCache: 'gh_housekeeping_scan_cache_v1',
 };

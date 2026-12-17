@@ -6,7 +6,7 @@
 
 1. **🌐 Web App Mode (Cloudflare)**:
    - Runs 100% client-side in the user's browser.
-   - Any optional GitHub Personal Access Token (PAT) is stored only in the browser's tab-scoped `sessionStorage` and sent only to `https://api.github.com`.
+   - Any optional GitHub Personal Access Token (PAT) is stored locally in the user's browser (`localStorage` when "Remember token in this browser" is enabled, or tab-scoped `sessionStorage` when unchecked) and sent only to `https://api.github.com`. Users can clear their saved token anytime via **Clear Browser Token**.
    - Tokens are **never** sent to Cloudflare Workers, analytics, logs, or any third-party server. The Content-Security-Policy restricts network access to `'self'` and `https://api.github.com`.
 2. **💻 Local CLI Mode (`npx` / `node server.mjs`)**:
    - Binds only to `127.0.0.1`.

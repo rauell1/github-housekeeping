@@ -28,12 +28,19 @@ import { KEYS, local, session } from './storage.js';
 const MAX_UNAUTHENTICATED_CONNECTIONS = 2500;
 
 export function getBrowserPat() {
-  return session.get(KEYS.pat, '') || '';
+  return session.get(KEYS.pat, '') || local.get(KEYS.savedPat, '') || '';
 }
 
-export function setBrowserPat(token) {
-  if (token) session.set(KEYS.pat, token);
-  else session.remove(KEYS.pat);
+export function isBrowserPatRemembered() {
+  return Boolean(local.get(KEYS.savedPat, ''));
+}
+
+export function setBrowserPat(token, { remember = false } = {}) {
+  session.remove(KEYS.pat);
+  local.remove(KEYS.savedPat);
+  if (!token) return;
+  if (remember) local.set(KEYS.savedPat, token);
+  else session.set(KEYS.pat, token);
 }
 
 export function loadLocalAllowlist() {
@@ -100,9 +107,9 @@ export function createBackend(mode) {
     return { mode: 'web-client', source: token ? 'browser-pat' : 'none', ...s };
   }
 
-  async function setToken(token) {
+  async function setToken(token, { remember = false } = {}) {
     if (isCli) return apiOrThrow('/api/auth/token', { method: 'POST', body: { token } });
-    setBrowserPat(token);
+    setBrowserPat(token, { remember });
     return status();
   }
 

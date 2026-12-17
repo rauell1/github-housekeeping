@@ -13,7 +13,14 @@ import {
   diffFollowers,
 } from './lib/filters.js';
 import { userCardHtml, repoCardHtml, userChipHtml, repoChipHtml, diffChipHtml } from './lib/templates.js';
-import { createBackend, detectMode, loadLocalAllowlist, saveLocalAllowlist } from './js/backend.js';
+import {
+  createBackend,
+  detectMode,
+  getBrowserPat,
+  isBrowserPatRemembered,
+  loadLocalAllowlist,
+  saveLocalAllowlist,
+} from './js/backend.js';
 import { KEYS, local, session } from './js/storage.js';
 
 const UNDO_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -198,6 +205,8 @@ const els = {
   modalGhCliSection: $('modal-gh-cli-section'),
   modalCopyGhBtn: $('modal-copy-gh-btn'),
   customPatInput: $('custom-pat-input'),
+  rememberPatCheckbox: $('remember-pat-checkbox'),
+  copySavedPatBtn: $('copy-saved-pat-btn'),
   clearPatBtn: $('clear-pat-btn'),
   savePatBtn: $('save-pat-btn'),
 
@@ -426,6 +435,8 @@ function renderModeAndAuthUI() {
   els.modalRuntimeMode.textContent = cli ? '💻 Local CLI Server (127.0.0.1)' : '🌐 Web App Mode (Browser-Direct)';
   show(els.modalGhCliSection, cli);
   els.clearPatBtn.textContent = cli ? 'Use Default (gh CLI)' : 'Clear Browser Token';
+  show(els.rememberPatCheckbox?.parentElement, !cli);
+  show(els.copySavedPatBtn, !cli && Boolean(getBrowserPat()));
 
   const scannedLogin = state.data?.profile?.login;
   const viewingDifferentAccount =
@@ -469,7 +480,9 @@ function renderModeAndAuthUI() {
       s.source === 'gh-cli'
         ? 'GitHub CLI (gh auth)'
         : s.source === 'browser-pat'
-        ? 'Browser Session Token (Client-Direct)'
+        ? isBrowserPatRemembered()
+          ? 'Saved Browser Token (Persistent, Client-Direct)'
+          : 'Browser Session Token (Temporary, Client-Direct)'
         : 'Custom Personal Access Token';
     els.modalAuthUser.textContent = `@${s.viewerLogin} (${s.viewerName || ''})`;
     els.modalAuthScopes.textContent = s.isFineGrained ? 'Fine-grained PAT' : s.scopes?.length ? s.scopes.join(', ') : 'none';
@@ -1546,8 +1559,9 @@ function bindEvents() {
 
   els.savePatBtn.addEventListener('click', async () => {
     const token = els.customPatInput.value.trim();
+    const remember = Boolean(els.rememberPatCheckbox?.checked);
     try {
-      state.auth = await state.backend.setToken(token);
+      state.auth = await state.backend.setToken(token, { remember });
     } catch (err) {
       return showToast(`Could not verify token: ${errorText(err)}`, 'error');
     }
@@ -1555,13 +1569,25 @@ function bindEvents() {
     els.customPatInput.value = '';
     hide(els.authModal);
     if (state.auth.authenticated) {
-      showToast(`Verified as @${state.auth.viewerLogin}`);
+      showToast(
+        !isCli() && remember
+          ? `Verified & saved as @${state.auth.viewerLogin}`
+          : `Verified as @${state.auth.viewerLogin}`
+      );
       await scanAccount(state.auth.viewerLogin);
     } else {
       rerenderCurrent();
       showToast(state.auth.error ? `Token rejected: ${state.auth.error}` : 'Token cleared or invalid', 'error');
     }
   });
+
+  if (els.copySavedPatBtn) {
+    els.copySavedPatBtn.addEventListener('click', () => {
+      const saved = getBrowserPat();
+      if (!saved) return showToast('No saved browser token found', 'error');
+      copyText(saved, 'Copied saved token to clipboard (keep it private)');
+    });
+  }
 
   els.clearPatBtn.addEventListener('click', async () => {
     try {
