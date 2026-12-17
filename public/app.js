@@ -199,6 +199,7 @@ const els = {
   modalFollowPerm: $('modal-follow-perm'),
   modalRepoPerm: $('modal-repo-perm'),
   modalDeleteRepoPerm: $('modal-delete-repo-perm'),
+  modalTokenExpiry: $('modal-token-expiry'),
   modalRateLimit: $('modal-rate-limit'),
   modalCreateTokenLink: $('modal-create-token-link'),
   modalCreateRepoTokenLink: $('modal-create-repo-token-link'),
@@ -493,6 +494,19 @@ function renderModeAndAuthUI() {
     els.modalDeleteRepoPerm.textContent = s.hasDeleteRepoScope
       ? '✅ Enabled (can delete repos)'
       : '⚠️ Missing delete_repo scope (cannot delete repos)';
+    if (els.modalTokenExpiry) {
+      if (s.tokenExpiresAt) {
+        const expDate = new Date(s.tokenExpiresAt);
+        const daysLeft = Math.ceil((expDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+        const formatted = Number.isNaN(expDate.getTime()) ? s.tokenExpiresAt : expDate.toLocaleDateString();
+        els.modalTokenExpiry.textContent =
+          daysLeft <= 7
+            ? `⚠️ ${formatted} (${Math.max(0, daysLeft)}d left)`
+            : `${formatted} (${daysLeft}d left)`;
+      } else {
+        els.modalTokenExpiry.textContent = 'No expiration';
+      }
+    }
   } else {
     els.modalAuthSource.textContent = 'None (Public Read-Only API)';
     els.modalAuthUser.textContent = 'Not signed in';
@@ -500,6 +514,7 @@ function renderModeAndAuthUI() {
     els.modalFollowPerm.textContent = '❌ Sign in with a token to verify ownership and unfollow';
     els.modalRepoPerm.textContent = '❌ Sign in with a repo token to archive repos';
     els.modalDeleteRepoPerm.textContent = '❌ Sign in with a delete_repo token to delete repos';
+    if (els.modalTokenExpiry) els.modalTokenExpiry.textContent = '-';
   }
   renderRateLimit();
 }

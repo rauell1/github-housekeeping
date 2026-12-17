@@ -258,6 +258,7 @@ export async function getTokenStatus(token, opts = {}) {
       hasFollowScope: false,
       hasRepoScope: false,
       hasDeleteRepoScope: false,
+      tokenExpiresAt: null,
       rateLimit: null,
     };
   }
@@ -273,6 +274,7 @@ export async function getTokenStatus(token, opts = {}) {
       hasFollowScope: false,
       hasRepoScope: false,
       hasDeleteRepoScope: false,
+      tokenExpiresAt: null,
       rateLimit: readRateLimit(res),
       error: await readErrorMessage(res),
     };
@@ -281,6 +283,7 @@ export async function getTokenStatus(token, opts = {}) {
   const user = await res.json();
   const scopes = parseScopes(res);
   const isFineGrained = isFineGrainedToken(token);
+  const tokenExpiresAt = res.headers.get('github-authentication-token-expiration') || null;
   return {
     authenticated: true,
     viewerLogin: user.login,
@@ -291,6 +294,7 @@ export async function getTokenStatus(token, opts = {}) {
     hasFollowScope: isFineGrained || scopes.includes('user') || scopes.includes('user:follow'),
     hasRepoScope: isFineGrained || scopes.includes('repo'),
     hasDeleteRepoScope: isFineGrained || scopes.includes('delete_repo'),
+    tokenExpiresAt,
     rateLimit: readRateLimit(res),
   };
 }

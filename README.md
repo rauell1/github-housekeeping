@@ -1,5 +1,9 @@
 # GitHub Housekeeping
 
+[![Tests & Security Checks](https://github.com/rauell1/github-housekeeping/actions/workflows/security.yml/badge.svg)](https://github.com/rauell1/github-housekeeping/actions/workflows/security.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](./package.json)
+
 A lightweight, zero-dependency tool to keep your GitHub account tidy. It audits your following list, finds accounts that do not follow you back, protects the people you want to keep with an **Allowlist**, and unfollows in safe batches with **one-click undo**. It also lists your repositories so you can **archive** (reversible) or **delete** the ones you no longer need.
 
 Built as a **Dual-Mode Hybrid Application** so both non-technical browser users and command-line developers can use the workflow that fits their environment.
